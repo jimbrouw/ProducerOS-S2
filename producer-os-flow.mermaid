@@ -1,0 +1,44 @@
+flowchart TD
+    subgraph DATA_IN["DATA IN"]
+        RC["Race calendar<br/>(UCI / PCS)"]
+        RES["Race results<br/>(Apify scrape or fetch)"]
+        NEWS["Optional: X API /<br/>news feeds (phase 2)"]
+    end
+
+    subgraph CORE["NOTION. SOURCE OF TRUTH"]
+        EPDB[("Episodes DB<br/>NS2-E01 to E24")]
+        GDB[("Guests DB")]
+        RDB[("Races DB")]
+    end
+
+    subgraph BLOCKS["CLAUDE AUTOMATION BLOCKS (Sonnet-runnable)"]
+        B1["Block 1<br/>Notion setup<br/>(run once)"]
+        B2["Block 2<br/>Race brief<br/>generator"]
+        B3["Block 3<br/>Guest booking<br/>loop"]
+        B4["Block 4<br/>Monday digest<br/>(scheduled)"]
+        B5["Block 5<br/>Record week<br/>runner"]
+    end
+
+    subgraph OUT["OUTPUTS"]
+        BRIEF["1-page presenter brief"]
+        DRAFTS["Gmail DRAFTS only<br/>(human presses send)"]
+        CAL["Google Calendar<br/>record slots + invites"]
+        DIG["Weekly digest<br/>to Tom + Jim"]
+    end
+
+    HUMAN{{"Tom / Jim<br/>approve + send"}}
+
+    RC --> RDB
+    RES --> B2
+    NEWS -.-> B2
+    B1 --> EPDB & GDB & RDB
+    RDB --> EPDB
+    EPDB --> B2 --> BRIEF
+    BRIEF --> EPDB
+    GDB <--> B3
+    B3 --> DRAFTS --> HUMAN
+    B3 --> CAL
+    EPDB & GDB & CAL --> B4 --> DIG
+    EPDB --> B5
+    B5 --> DIG
+    HUMAN --> GDB
