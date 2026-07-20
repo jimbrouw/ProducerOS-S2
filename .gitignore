@@ -6,15 +6,17 @@
 /out/
 /build
 
-# env files
-.env
-.env*.local
-.env.development
-.env.production
+# env files — keep the safe, documented template tracked.
+.env*
+!.env.example
+/.producer-os/
 
 # misc
 .DS_Store
 *.pem
+*.key
+*.p8
+*.p12
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*

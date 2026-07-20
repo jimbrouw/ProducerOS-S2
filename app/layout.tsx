@@ -1,20 +1,11 @@
+import { ClerkProvider, Show, SignInButton, SignUpButton, UserButton } from "@clerk/nextjs";
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+import { brand } from "@/lib/brand";
 
 export const metadata: Metadata = {
-  title: "ProducerOS",
-  description: "ProducerOS producer workspace",
+  title: `${brand.name} — Signal Desk`,
+  description: "Creative performance intelligence for production teams.",
 };
 
 export default function RootLayout({
@@ -23,8 +14,25 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">{children}</body>
+    <html lang="en" className="h-full antialiased">
+      <body className="min-h-full flex flex-col">
+        <ClerkProvider>
+          <header className="auth-bar">
+            <Show when="signed-out">
+              <SignInButton mode="modal">
+                <button className="auth-button">Sign in</button>
+              </SignInButton>
+              <SignUpButton mode="modal">
+                <button className="auth-button auth-button-primary">Create account</button>
+              </SignUpButton>
+            </Show>
+            <Show when="signed-in">
+              <UserButton />
+            </Show>
+          </header>
+          {children}
+        </ClerkProvider>
+      </body>
     </html>
   );
 }
